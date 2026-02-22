@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Painel Profissional - 2 Gols</title>
+<style>
+body {
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+h1 { color: #00ff88; }
+input, button {
+    padding: 10px;
+    margin: 5px;
+}
+button {
+    background: #00ff88;
+    border: none;
+    cursor: pointer;
+}
+.zona-verde { color: #00ff88; font-size: 22px; }
+.zona-amarela { color: yellow; font-size: 22px; }
+.zona-vermelha { color: red; font-size: 22px; }
+table {
+    margin: auto;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+td, th {
+    border: 1px solid #444;
+    padding: 8px;
+}
+</style>
+</head>
+<body>
+
+<h1>Dashboard Operador - Ciclo 2 Gols</h1>
+
+<input type="number" id="gols" placeholder="Total de Gols">
+<button onclick="adicionar()">Adicionar</button>
+<button onclick="resetar()">Resetar</button>
+
+<h2>Indicadores</h2>
+<p>Frequência últimos 20: <span id="freq20">0</span></p>
+<p>Frequência últimos 40: <span id="freq40">0</span></p>
+<p>Status do Ciclo: <span id="status"></span></p>
+
+<table>
+<tr><th>Jogo</th><th>Gols</th></tr>
+<tbody id="tabela"></tbody>
+</table>
+
+<script>
+let resultados = JSON.parse(localStorage.getItem("dados")) || [];
+
+function adicionar() {
+    let gols = parseInt(document.getElementById("gols").value);
+    if (isNaN(gols)) return;
+    resultados.push(gols);
+    localStorage.setItem("dados", JSON.stringify(resultados));
+    atualizar();
+}
+
+function resetar() {
+    resultados = [];
+    localStorage.removeItem("dados");
+    atualizar();
+}
+
+function atualizar() {
+    let tabela = document.getElementById("tabela");
+    tabela.innerHTML = "";
+
+    resultados.forEach((g, i) => {
+        tabela.innerHTML += `<tr><td>${i+1}</td><td>${g}</td></tr>`;
+    });
+
+    let ultimos20 = resultados.slice(-20);
+    let ultimos40 = resultados.slice(-40);
+
+    let freq20 = ultimos20.filter(g => g === 2).length;
+    let freq40 = ultimos40.filter(g => g === 2).length;
+
+    document.getElementById("freq20").innerText = freq20;
+    document.getElementById("freq40").innerText = freq40;
+
+    let status = document.getElementById("status");
+
+    if (freq20 < 4) {
+        status.innerHTML = "🟢 ZONA VERDE";
+        status.className = "zona-verde";
+    } else if (freq20 <= 6) {
+        status.innerHTML = "🟡 NEUTRO";
+        status.className = "zona-amarela";
+    } else {
+        status.innerHTML = "🔴 SATURADO";
+        status.className = "zona-vermelha";
+    }
+}
+
+atualizar();
+</script>
+
+</body>
+</html>
